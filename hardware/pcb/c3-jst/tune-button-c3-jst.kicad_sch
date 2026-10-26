@@ -2665,6 +2665,156 @@
 				)
 				(embedded_fonts no)
 			)
+		(symbol "Device:D_Schottky"
+				(pin_numbers
+					(hide yes)
+				)
+				(pin_names
+					(offset 1.016)
+					(hide yes)
+				)
+				(exclude_from_sim no)
+				(in_bom yes)
+				(on_board yes)
+				(property "Reference" "D"
+					(at 0 2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Value" "D_Schottky"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Footprint" ""
+					(at 0 0 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+						(hide yes)
+					)
+				)
+				(property "Datasheet" "~"
+					(at 0 0 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+						(hide yes)
+					)
+				)
+				(property "Description" "Schottky diode"
+					(at 0 0 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+						(hide yes)
+					)
+				)
+				(property "ki_keywords" "diode Schottky"
+					(at 0 0 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+						(hide yes)
+					)
+				)
+				(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+					(at 0 0 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+						(hide yes)
+					)
+				)
+				(symbol "D_Schottky_0_1"
+					(polyline
+						(pts
+							(xy -1.905 0.635) (xy -1.905 1.27) (xy -1.27 1.27) (xy -1.27 -1.27) (xy -0.635 -1.27) (xy -0.635 -0.635)
+						)
+						(stroke
+							(width 0.254)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(polyline
+						(pts
+							(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+						)
+						(stroke
+							(width 0.254)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(polyline
+						(pts
+							(xy 1.27 0) (xy -1.27 0)
+						)
+						(stroke
+							(width 0)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+				)
+				(symbol "D_Schottky_1_1"
+					(pin passive line
+						(at -3.81 0 0)
+						(length 2.54)
+						(name "K"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at 3.81 0 180)
+						(length 2.54)
+						(name "A"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "2"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+				)
+				(embedded_fonts no)
+			)
 		(symbol "Diode:1N5819WS"
 		(property "Reference" "D"
 					(at 0 2.54 0)
@@ -5558,7 +5708,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Diode:1N5819WS")
+		(lib_id "Device:D_Schottky")
 		(at 193.04 233.68 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -5570,7 +5720,7 @@
 			(at 193.04 231.14 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "1N5819WS"
+		(property "Value" "SD103AWS"
 			(at 193.04 236.22 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -5582,11 +5732,11 @@
 			(at 193.04 233.68 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N5819WS"
+		(property "MPN" "SD103AWS-7-F"
 			(at 193.04 241.3 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "LCSC" "C191023"
+		(property "LCSC" "C154860"
 			(at 193.04 243.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5776,7 +5926,7 @@
 			(at 269.24 109.22 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "220k"
+		(property "Value" "1M"
 			(at 269.24 114.3 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -5788,7 +5938,7 @@
 			(at 269.24 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "LCSC" "C22961"
+		(property "LCSC" "C22935"
 			(at 269.24 121.92 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5838,7 +5988,7 @@
 			(at 269.24 134.62 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "220k"
+		(property "Value" "1M"
 			(at 269.24 139.7 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -5850,7 +6000,7 @@
 			(at 269.24 137.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "LCSC" "C22961"
+		(property "LCSC" "C22935"
 			(at 269.24 147.32 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

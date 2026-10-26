@@ -55,7 +55,7 @@ LED0805 = "LED_SMD:LED_0805_2012Metric"
 
 # JLCPCB "Basic" parts for the passives and LED: Basic parts carry no per-type assembly fee.
 LCSC_R0603 = {"1": "C22936", "330": "C23138", "1k": "C21190", "3.3k": "C22978", "4.7k": "C23162", "5.1k": "C23186", "10k": "C25804", "100k": "C25803",
-              "220k": "C22961"}
+              "220k": "C22961", "1M": "C22935"}
 LCSC_R1206 = {"1": "C17928"}
 LCSC_C = {("100n", C0603): "C14663", ("1u", C0603): "C15849", ("4.7u", C0603): "C19666",
           ("22u", C0805): "C45783", ("10u", C0805): "C15850"}
@@ -209,9 +209,14 @@ def variant_c3():
         # D2's reverse leakage when warm. 1.5 mA, only while on USB.
         R("R5", "3.3k", "VBUS", "GND", (41.5, 27.0), 90),
         # Across Q1: for the few ms after unplugging, before Q1's gate is pulled down, the cell feeds
-        # VSYS through this (0.35 V) rather than Q1's body diode (0.6 V), which kept 3V3 above brown-out.
-        Part("D4", "Diode:1N5819WS", "Diode_SMD:D_SOD-323", "1N5819WS", {"1": "VSYS", "2": "VBAT"},
-             (37.0, 29.8), 0, mpn="1N5819WS", lcsc="C191023"),
+        # VSYS through this rather than Q1's body diode (0.6 V), which kept 3V3 above brown-out.
+        # Rev B: SD103AWS, not 1N5819WS. On USB, D4 is reverse-biased from VSYS into the cell, and the
+        # 1N5819WS (0.5 mA max at 40 V) leaked ~136 uA into a full cell at 60 C (sim10), stopped only by
+        # the cell's own protection board. The SD103AWS guarantees 5 uA max at 30 V for a little more
+        # forward drop. An ideal-diode IC (LM66100, TPS2116, MAX40200) was rejected: all are 6 V
+        # absolute maximum, and VSYS reaches 6.28 V at plug-in (rev A worst case, routed copper).
+        Part("D4", "Device:D_Schottky", "Diode_SMD:D_SOD-323", "SD103AWS", {"1": "VSYS", "2": "VBAT"},
+             (37.0, 29.8), 0, mpn="SD103AWS-7-F", lcsc="C154860"),
         Part("D2", "Diode:1N5819WS", "Diode_SMD:D_SOD-323", "1N5819WS", {"1": "VSYS", "2": "VBUS"},
              (37.0, 23.0), 0, mpn="1N5819WS", lcsc="C191023"),
         # 3.3 V: RT9080, 600 mA (current limit at least 610 mA) with 2 uA quiescent, so Wi-Fi's
@@ -236,8 +241,11 @@ def variant_c3():
         Part("J2", "Connector_Generic:Conn_01x02", "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
              "LiPo", {"1": "VBAT", "2": "GND"}, (40.5, 43.5), rot=90, mpn="JST S2B-PH-SM4-TB",
              lcsc="C295747"),
-        R("R10", "220k", "VBAT", "VBAT_SENSE", (26.5, 26.0), 0),
-        R("R11", "220k", "VBAT_SENSE", "GND", (26.5, 28.5), 0),
+        # Rev B: 1M + 1M, not 220k + 220k. The divider draws all the time: 9.5 uA at 4.2 V was the
+        # largest load in deep sleep (RT9080 2 uA, the module ~5 uA). Now 2.1 uA. C7 holds the node,
+        # so the ADC's sampling charge comes from it, not through the 500k source.
+        R("R10", "1M", "VBAT", "VBAT_SENSE", (26.5, 26.0), 0),
+        R("R11", "1M", "VBAT_SENSE", "GND", (26.5, 28.5), 0),
         C("C7", "100n", "VBAT_SENSE", "GND", (24.0, 28.5), 90),
         R("R12", "1k", "LED", "LED_A", (15.3, 23.0), 0),
         Part("D3", "Device:LED", LED0805, "LED", {"1": "GND", "2": "LED_A"}, (34.0, 20.0), 0, side="B"),
