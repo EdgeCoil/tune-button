@@ -224,11 +224,15 @@ The C3 boards have GPIO0 and GPIO1 free, so all four keys are direct wake pins t
   PCM are fine on either.
 - **Unplugging USB during a radio burst.** For the few milliseconds after unplugging, D4 alone feeds
   the regulator, so a burst in that window drops the rail by D4's drop, the regulator's dropout and
-  the cell's sag together. With rev B's PMEG4010CEJ a 350 mA Wi-Fi burst keeps 3V3 at 3.0 V or more
-  down to a cell of about 3.7 V, or about 3.9 V at the regulator's worst corner (simulated in audit
-  round 17, the diode fitted through its guaranteed maxima). That is about 0.1 V above the **Low
-  battery** thresholds, which assume Q1 already on. The BLE firmware's ~100 mA bursts hold the rail
-  at a 3.4 V cell even at the worst corner.
+  the cell's sag together. To keep 3V3 at 3.0 V or more with rev B's PMEG4010CEJ at its guaranteed
+  maximum drop (simulated in audit rounds 17 and 18, the burst placed inside the gap):
+  - a 350 mA Wi-Fi burst needs a cell of about 3.7 V, or about 3.9 V at the regulator's worst
+    corner: about 0.3 V above the **Low battery** thresholds, which are worst-corner figures too;
+  - the BLE firmware's ~100 mA advert bursts need about 3.46 V with a typical regulator, 3.52 V at
+    its worst corner and 3.56 V cold: about the **Low battery** thresholds.
+
+  Below these, an unplug that lands during a burst dips the rail under 3.0 V for less than a
+  millisecond.
 - **Battery divider (C3 boards).** It draws all the time. Rev A's 2 × 220 kΩ took about 9.5 µA at
   4.2 V, more than the regulator and the sleeping module together; rev B's 2 × 1 MΩ take about
   2 µA. C7 (100 nF) holds the midpoint, so the ADC samples from it rather than through the
