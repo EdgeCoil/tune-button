@@ -5720,7 +5720,7 @@
 			(at 193.04 231.14 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "SD103AWS"
+		(property "Value" "PMEG4010CEJ"
 			(at 193.04 236.22 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -5732,11 +5732,11 @@
 			(at 193.04 233.68 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "SD103AWS-7-F"
+		(property "MPN" "PMEG4010CEJ,115"
 			(at 193.04 241.3 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "LCSC" "C154860"
+		(property "LCSC" "C50704"
 			(at 193.04 243.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

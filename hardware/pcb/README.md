@@ -94,11 +94,11 @@ Standard, and Standard needs at least 70 × 70 mm, which no single board is. Run
   the batteries and the buttons.
 
 **Part costs.** Parts are chosen to keep JLC's per-type fee down:
-- **Basic or Preferred, no fee:** every passive, the LEDs, the MOSFET, the diodes, the tact
+- **Basic or Preferred, no fee:** every passive, the LEDs, the MOSFET, D1 and D2, the tact
   switches, the TP4054 charger and the SRV05-4 ESD part.
-- **Extended, one fee per type:** seven types, namely the ESP32-C3 module, the USB-C socket, the
-  battery JST, the RT9080 regulator, `c3-jst`'s 7-pin JST, and the XIAO board's sockets (C2932672,
-  8.5 mm tall) and header (C492401).
+- **Extended, one fee per type:** eight types since rev B, namely the ESP32-C3 module, the USB-C
+  socket, the battery JST, the RT9080 regulator, the C3 boards' D4 (PMEG4010CEJ), `c3-jst`'s 7-pin
+  JST, and the XIAO board's sockets (C2932672, 8.5 mm tall) and header (C492401).
 
 Catalogue status changes, and the build doesn't check it.
 
@@ -217,12 +217,22 @@ The C3 boards have GPIO0 and GPIO1 free, so all four keys are direct wake pins t
   for the few milliseconds after USB is unplugged. While on USB it is reverse-biased, and its
   leakage trickles into the cell; once charging finishes, only the cell's own protection board
   stops a hot, permanently plugged-in board slowly overcharging it. Rev A's 1N5819WS is specified
-  at up to 0.5 mA of leakage; rev B's SD103AWS at up to 5 µA (both at their rated reverse voltage),
-  which is why it changed. Ordinary LiPo cells with a PCM are fine on either.
+  at up to 0.5 mA at 40 V and 25 °C, and leaked about 136 µA into a full cell at 60 °C in
+  simulation. Rev B's PMEG4010CEJ leaks about 9 µA at 1 V and 60 °C (typical curve; its guarantee is
+  50 µA at 40 V and 25 °C). Neither maker guarantees a figure when hot. Ordinary LiPo cells with a
+  PCM are fine on either.
+- **Unplugging USB during a radio burst.** For the few milliseconds after unplugging, D4 alone feeds
+  the regulator, so the rail holds 3.0 V through a burst only if the cell is at least 3.0 V plus
+  D4's drop. With rev B's PMEG4010CEJ (at most 0.49 V at 500 mA) that is a cell of about 3.5 V for a
+  350 mA Wi-Fi burst; the BLE firmware's ~100 mA bursts need less.
 - **Battery divider (C3 boards).** It draws all the time. Rev A's 2 × 220 kΩ took about 9.5 µA at
   4.2 V, more than the regulator and the sleeping module together; rev B's 2 × 1 MΩ take about
   2 µA. C7 (100 nF) holds the midpoint, so the ADC samples from it rather than through the
-  500 kΩ source.
+  500 kΩ source. C7 does nothing for the pin's DC leakage, though: the ESP32-C3 allows up to 50 nA,
+  which through 500 kΩ is up to 25 mV at the pin, 50 mV at the battery (11 mV with rev A's
+  divider). With the ADC's own ±35 mV and the resistors' 1 %, a reading is good to about ±0.1 V
+  (root-sum-square) on guaranteed figures. A one-point calibration (VBAT is 4.2 V ±1 % when the
+  charger terminates on USB) would remove most of it.
 - **MX switches** use the 5-pin PCB-mount footprint, which also takes 3-pin plate-mount switches.
   The boards aren't hot-swap. On the C3 board they mount on the back and are soldered from the
   front, where their leads come through between the parts; trim the leads short.

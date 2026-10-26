@@ -210,13 +210,18 @@ def variant_c3():
         R("R5", "3.3k", "VBUS", "GND", (41.5, 27.0), 90),
         # Across Q1: for the few ms after unplugging, before Q1's gate is pulled down, the cell feeds
         # VSYS through this rather than Q1's body diode (0.6 V), which kept 3V3 above brown-out.
-        # Rev B: SD103AWS, not 1N5819WS. On USB, D4 is reverse-biased from VSYS into the cell, and the
-        # 1N5819WS (0.5 mA max at 40 V) leaked ~136 uA into a full cell at 60 C (sim10), stopped only by
-        # the cell's own protection board. The SD103AWS guarantees 5 uA max at 30 V for a little more
-        # forward drop. An ideal-diode IC (LM66100, TPS2116, MAX40200) was rejected: all are 6 V
-        # absolute maximum, and VSYS reaches 6.28 V at plug-in (rev A worst case, routed copper).
-        Part("D4", "Device:D_Schottky", "Diode_SMD:D_SOD-323", "SD103AWS", {"1": "VSYS", "2": "VBAT"},
-             (37.0, 29.8), 0, mpn="SD103AWS-7-F", lcsc="C154860"),
+        # D4 does two opposed jobs. Forward: carry the load, up to a 350 mA Wi-Fi burst, until Q1 turns
+        # on after an unplug (3V3 >= 3.0 V needs cell >= 3.0 V + VF). Reverse: on USB it is reverse-biased
+        # 0.5-1 V from VSYS into the cell, and its leakage trickle-charges a full cell.
+        # Rev A's 1N5819WS: VF <= 0.6 V @ 1 A but ~136 uA into a full cell at 60 C (sim10).
+        # Rev B tried the SD103AWS (5 uA max) first; its VF (0.6 V max at 200 mA) moved the burst limit
+        # to a ~3.9 V cell (audit round 16). Rev B's PMEG4010CEJ (Nexperia, SOD323F, fits this land):
+        # VF <= 0.49 V @ 500 mA (burst holds to a ~3.49 V cell),
+        # ~9 uA typical at 1 V / 60 C. Better than rev A on both.
+        # An ideal-diode IC (LM66100, TPS2116, MAX40200) was rejected: all are 6 V absolute maximum,
+        # and VSYS reaches 6.28 V at plug-in (rev A worst case, routed copper).
+        Part("D4", "Device:D_Schottky", "Diode_SMD:D_SOD-323", "PMEG4010CEJ", {"1": "VSYS", "2": "VBAT"},
+             (37.0, 29.8), 0, mpn="PMEG4010CEJ,115", lcsc="C50704"),
         Part("D2", "Diode:1N5819WS", "Diode_SMD:D_SOD-323", "1N5819WS", {"1": "VSYS", "2": "VBUS"},
              (37.0, 23.0), 0, mpn="1N5819WS", lcsc="C191023"),
         # 3.3 V: RT9080, 600 mA (current limit at least 610 mA) with 2 uA quiescent, so Wi-Fi's
@@ -285,7 +290,7 @@ def variant_c3():
               # ground-pad vias (pads x 13.5-16.4, y 12.0-14.8) would punch through it. The text sits
               # above and below those vias.
               "logo": (37.0, 12.2, 15.0),
-              "back_text": [(14.5, 8.3, "tune-button", 1.5), (14.5, 10.4, "c3 · rev A", 1.0),
+              "back_text": [(14.5, 8.3, "tune-button", 1.5), (14.5, 10.4, "c3 · rev B", 1.0),
                             (14.5, 17.0, "edgecoil.dev", 1.2), (40.0, 22.0, "D1 CHG", 1.0),
                             (34.0, 22.0, "D3 LED", 1.0)],
               "hide_refs": ["D1", "D3"]}  # named in the back text above
@@ -366,7 +371,7 @@ def variant_c3_jst():
               # ground via beside U5.
               "back_text": [(30.6, h - 16.2, "J3: 1 GND", 1.0), (30.6, h - 14.5, "2-5 K1-K4", 1.0),
                             (30.6, h - 12.8, "6 LED 7 3V3", 1.0),
-                            (30.6, h - 10.4, "tune-button", 1.0), (30.6, h - 8.6, "c3-jst rev A", 1.0),
+                            (30.6, h - 10.4, "tune-button", 1.0), (30.6, h - 8.6, "c3-jst rev B", 1.0),
                             (30.6, h - 6.8, "edgecoil.dev", 1.0)],
               # TX/RX and RESET/BOOT name the pads and switches.
               "hide_refs": ["TP1", "TP2", "SW6"],
