@@ -172,7 +172,7 @@ than snapping them.
 | K2 (top right) | D2 / GPIO4 | GPIO4 | Same pin as the hand-wired playlist button |
 | K3 (bottom left) | D3 / GPIO5 | GPIO5 | |
 | K4 (bottom right) | D4 / GPIO6, and through D1 (1N4148WS) onto GPIO5 | GPIO0 | See below |
-| Battery divider (2 × 220 kΩ) | D0 / GPIO2 | GPIO1 | ADC1 |
+| Battery divider | D0 / GPIO2 (2 × 220 kΩ) | GPIO1 (2 × 1 MΩ since rev B) | ADC1 |
 | LED (1 kΩ) | D5 / GPIO7 | GPIO10 | |
 | USB D− / D+ | (XIAO) | GPIO18 / GPIO19 | Native USB, also used for flashing |
 | Straps | (XIAO) | GPIO2 and GPIO8 pulled up 10 kΩ; GPIO9 to BOOT | |
@@ -214,10 +214,15 @@ The C3 boards have GPIO0 and GPIO1 free, so all four keys are direct wake pins t
 
   The firmware should stop using radio-heavy features below these.
 - **Use cells with a protection board.** D4, a Schottky across the battery FET, keeps the supply up
-  for the few milliseconds after USB is unplugged. While on USB, though, its leakage trickles into
-  the cell: negligible at room temperature, about +15 µA at 60 °C. Once charging finishes, only the
-  cell's own protection board stops a hot, permanently plugged-in board slowly overcharging it.
-  Ordinary LiPo cells with a PCM are fine.
+  for the few milliseconds after USB is unplugged. While on USB it is reverse-biased, and its
+  leakage trickles into the cell; once charging finishes, only the cell's own protection board
+  stops a hot, permanently plugged-in board slowly overcharging it. Rev A's 1N5819WS is specified
+  at up to 0.5 mA of leakage; rev B's SD103AWS at up to 5 µA (both at their rated reverse voltage),
+  which is why it changed. Ordinary LiPo cells with a PCM are fine on either.
+- **Battery divider (C3 boards).** It draws all the time. Rev A's 2 × 220 kΩ took about 9.5 µA at
+  4.2 V, more than the regulator and the sleeping module together; rev B's 2 × 1 MΩ take about
+  2 µA. C7 (100 nF) holds the midpoint, so the ADC samples from it rather than through the
+  500 kΩ source.
 - **MX switches** use the 5-pin PCB-mount footprint, which also takes 3-pin plate-mount switches.
   The boards aren't hot-swap. On the C3 board they mount on the back and are soldered from the
   front, where their leads come through between the parts; trim the leads short.
@@ -230,7 +235,7 @@ The C3 boards have GPIO0 and GPIO1 free, so all four keys are direct wake pins t
 - **XIAO header spacing.** The two rows are 15.24 mm (0.6″) apart, centre to centre. That figure
   comes from the common XIAO footprints and a Seeed forum answer, not Seeed's own drawing, so
   measure your XIAO across its two rows of pins.
-- **Rev B.** With C1 at the low end of Samsung's DC-bias data (3.74 µF at 5–5.5 V), the C3 board's
+- **Rev B, still open.** With C1 at the low end of Samsung's DC-bias data (3.74 µF at 5–5.5 V), the C3 board's
   regulator input reaches 6.28 V when plugged in, against its 6.5 V limit. That's the worst case: a
   stiff 5.5 V source, a thick 2 m cable and a full cell, simulated with the routed copper.
   `c3-jst` reaches 5.98 V. Across 150 Monte Carlo runs the C3's worst is 6.27 V, none over the
