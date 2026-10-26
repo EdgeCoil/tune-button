@@ -211,13 +211,15 @@ def variant_c3():
         # Across Q1: for the few ms after unplugging, before Q1's gate is pulled down, the cell feeds
         # VSYS through this rather than Q1's body diode (0.6 V), which kept 3V3 above brown-out.
         # D4 does two opposed jobs. Forward: carry the load, up to a 350 mA Wi-Fi burst, until Q1 turns
-        # on after an unplug (3V3 >= 3.0 V needs cell >= 3.0 V + VF). Reverse: on USB it is reverse-biased
+        # on after an unplug (3V3 >= 3.0 V needs the cell above 3.0 V + VF + the LDO's dropout + its own
+        # sag). Reverse: on USB it is reverse-biased
         # 0.5-1 V from VSYS into the cell, and its leakage trickle-charges a full cell.
         # Rev A's 1N5819WS: VF <= 0.6 V @ 1 A but ~136 uA into a full cell at 60 C (sim10).
         # Rev B tried the SD103AWS (5 uA max) first; its VF (0.6 V max at 200 mA) moved the burst limit
         # to a ~3.9 V cell (audit round 16). Rev B's PMEG4010CEJ (Nexperia, SOD323F, fits this land):
-        # VF <= 0.49 V @ 500 mA (burst holds to a ~3.49 V cell),
-        # ~9 uA typical at 1 V / 60 C. Better than rev A on both.
+        # VF <= 0.49 V @ 500 mA: with the RT9080's dropout and the cell's sag, a 350 mA burst in the
+        # unplug gap holds 3V3 >= 3.0 V to a ~3.7 V cell (~3.9 V at the worst LDO corner; audit round 17),
+        # ~9 uA typical at 1 V / 60 C: ~15x less leakage than rev A, for ~0.1 V more burst headroom.
         # An ideal-diode IC (LM66100, TPS2116, MAX40200) was rejected: all are 6 V absolute maximum,
         # and VSYS reaches 6.28 V at plug-in (rev A worst case, routed copper).
         Part("D4", "Device:D_Schottky", "Diode_SMD:D_SOD-323", "PMEG4010CEJ", {"1": "VSYS", "2": "VBAT"},

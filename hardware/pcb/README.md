@@ -94,7 +94,7 @@ Standard, and Standard needs at least 70 × 70 mm, which no single board is. Run
   the batteries and the buttons.
 
 **Part costs.** Parts are chosen to keep JLC's per-type fee down:
-- **Basic or Preferred, no fee:** every passive, the LEDs, the MOSFET, D1 and D2, the tact
+- **Basic or Preferred, no fee:** every passive, the LEDs, the MOSFET, the 1N4148WS (XIAO D1) and the 1N5819WS (C3 boards' D2), the tact
   switches, the TP4054 charger and the SRV05-4 ESD part.
 - **Extended, one fee per type:** eight types since rev B, namely the ESP32-C3 module, the USB-C
   socket, the battery JST, the RT9080 regulator, the C3 boards' D4 (PMEG4010CEJ), `c3-jst`'s 7-pin
@@ -198,8 +198,9 @@ The C3 boards have GPIO0 and GPIO1 free, so all four keys are direct wake pins t
 - **Regulator (C3 boards).** The RT9080 is rated at 600 mA (current limit at least 610 mA) and draws
   about 2 µA when idle, which matters most for something that sleeps for months.
   - **Supply:** Espressif asks for at least 500 mA, because Wi-Fi transmit peaks reach about 350 mA.
-    With 0.31 V of dropout at 600 mA (about 0.2 V at 350 mA), the rail holds 3.3 V through those
-    peaks down to a cell of about 3.5 V.
+    Its dropout is 0.31 V typical and 0.53 V maximum at 600 mA (about 0.2 V typical, 0.31 V
+    maximum at 350 mA); with the cell and Q1 in the path, see **Low battery** below for the cell
+    voltage that keeps the rail up through those peaks.
   - **Input limit:** 5.5 V (6.5 V absolute), which is why C1 has a 1 Ω damping resistor against
     plug-in ringing. On `c3-jst`, C1 sits by the USB-C, at the far end of the supply path from the
     regulator (VBUS, then D2, then VSYS). So R16 and C8 (1 Ω in series with 10 µF) damp it again
@@ -222,9 +223,12 @@ The C3 boards have GPIO0 and GPIO1 free, so all four keys are direct wake pins t
   50 µA at 40 V and 25 °C). Neither maker guarantees a figure when hot. Ordinary LiPo cells with a
   PCM are fine on either.
 - **Unplugging USB during a radio burst.** For the few milliseconds after unplugging, D4 alone feeds
-  the regulator, so the rail holds 3.0 V through a burst only if the cell is at least 3.0 V plus
-  D4's drop. With rev B's PMEG4010CEJ (at most 0.49 V at 500 mA) that is a cell of about 3.5 V for a
-  350 mA Wi-Fi burst; the BLE firmware's ~100 mA bursts need less.
+  the regulator, so a burst in that window drops the rail by D4's drop, the regulator's dropout and
+  the cell's sag together. With rev B's PMEG4010CEJ a 350 mA Wi-Fi burst keeps 3V3 at 3.0 V or more
+  down to a cell of about 3.7 V, or about 3.9 V at the regulator's worst corner (simulated in audit
+  round 17, the diode fitted through its guaranteed maxima). That is about 0.1 V above the **Low
+  battery** thresholds, which assume Q1 already on. The BLE firmware's ~100 mA bursts hold the rail
+  at a 3.4 V cell even at the worst corner.
 - **Battery divider (C3 boards).** It draws all the time. Rev A's 2 × 220 kΩ took about 9.5 µA at
   4.2 V, more than the regulator and the sleeping module together; rev B's 2 × 1 MΩ take about
   2 µA. C7 (100 nF) holds the midpoint, so the ADC samples from it rather than through the
