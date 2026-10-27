@@ -233,16 +233,17 @@ The C3 boards have GPIO0 and GPIO1 free, so all four keys are direct wake pins t
 
   Below these, an unplug that lands during a burst dips the rail under 3.0 V for as long as the
   burst overlaps the gap: under a millisecond for an advert, up to the whole gap for a Wi-Fi frame:
-  about 4.5–5 ms typically, up to about 6.5 ms with Q1's threshold at its 1.3 V maximum (audit round
-  20).
+  about 5–6.5 ms typically, up to about 9–12 ms with Q1's threshold at its 1.3 V maximum, and longer
+  still cold or with a larger C1 (audit round 21, with C1's capacitance at the gap's 2.3–3.6 V).
 - **Battery divider (C3 boards).** It draws all the time. Rev A's 2 × 220 kΩ took about 9.5 µA at
   4.2 V, more than the regulator and the sleeping module together; rev B's 2 × 1 MΩ take about
   2 µA. D2 also drains the cell all the time: on battery it is reverse-biased by the cell, through
   R5. In simulation (audit round 19, 4.0 V cell, typical curves) rev A's 1N5819WS took 7 µA of
   18.5 µA total sleep current at 25 °C, and 32 µA of 43 µA at 60 °C; with a PMEG4010CEJ-class 0.7 µA
   the total at 25 °C is 12.2 µA. So rev B fits the PMEG4010CEJ as D2 as well. It still leaks when
-  hot: with the PMEG as D2 the total is about 23 µA at 60 °C, of which D2 is about 11 µA (audit round
-  20, same basis). C7 (100 nF) holds the midpoint, so the ADC samples from it rather than through the
+  hot: with the PMEG as D2 the total is about 23 µA at 60 °C with only the diodes' leakage taken hot
+  (the module and regulator at their 25 °C figures, which is all their makers give), of which D2 is
+  about 11 µA (audit round 20, same basis). C7 (100 nF) holds the midpoint, so the ADC samples from it rather than through the
   500 kΩ source. C7 does nothing for the pin's DC leakage, though: the ESP32-C3 allows up to 50 nA,
   which through 500 kΩ is up to 25 mV at the pin, 50 mV at the battery (11 mV with rev A's
   divider). With the ADC's own ±35 mV and the resistors' 1 %, a reading is good to about ±0.1 V
@@ -263,12 +264,14 @@ The C3 boards have GPIO0 and GPIO1 free, so all four keys are direct wake pins t
   comes from the common XIAO footprints and a Seeed forum answer, not Seeed's own drawing, so
   measure your XIAO across its two rows of pins.
 - **Rev B, still open.** With C1 at the low end of Samsung's DC-bias data (3.74 µF at 5–5.5 V), the C3 board's
-  regulator input reaches 6.28 V when plugged in, against its 6.5 V limit. That's the worst case: a
+  regulator input reached 6.28 V when plugged in, against its 6.5 V limit (rev A, with the 1N5819WS as
+  D2; with rev B's PMEG4010CEJ it is 6.18–6.23 V, and `c3-jst` 5.80–5.87 V). That's the worst case: a
   stiff 5.5 V source, a thick 2 m cable and a full cell, simulated with the routed copper.
-  `c3-jst` reaches 5.98 V. Across 150 Monte Carlo runs the C3's worst is 6.27 V, none over the
+  `c3-jst` reached 5.98 V. Across 150 Monte Carlo runs the C3's worst was 6.27 V, none over the
   limit, so rev A is fine. For rev B, either use a C1 that keeps at least 6 µF at 5.5 V (about
   5.9 V worst; for example a 10 µF 1206 or 22 µF 0805, 25 V), or copy `c3-jst`'s fix: C1 by the
-  USB-C and an RC damper at the regulator.
+  USB-C and an RC damper at the regulator. A larger C1 lengthens the unplug gap above roughly in
+  proportion (C1 holds VBUS up while Q1 waits to turn on).
 
 ### Mounting
 
