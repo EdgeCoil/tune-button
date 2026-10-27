@@ -230,8 +230,9 @@ def variant_c3():
         # R5 holds VBUS at 0 V) for the life of the device, and its leakage drains the cell through R5.
         # Rev A's 1N5819WS (~7 uA typical at 4 V / 25 C, ~32 uA at 60 C; 0.5 mA guaranteed) was the
         # largest sleep load once the divider went to 1M (audit round 19). Rev B uses the same
-        # PMEG4010CEJ as D4: ~0.6 uA typical at 25 C, ~8 uA at 60 C, 50 uA guaranteed at 40 V. Same land, no
-        # extra type fee; VF <= 0.39 V @ 100 mA, IFSM 10 A.
+        # PMEG4010CEJ as D4: ~0.75 uA typical at 4 V / 25 C, ~11 uA at 60 C (audit round 20: Fig 2 at the
+        # cell's 4 V, not D4's 1 V), 50 uA guaranteed at 40 V. Same land, no extra type fee;
+        # VF <= 0.39 V @ 100 mA, IFSM 10 A.
         Part("D2", "Device:D_Schottky", "Diode_SMD:D_SOD-323", "PMEG4010CEJ", {"1": "VSYS", "2": "VBUS"},
              (37.0, 23.0), 0, mpn="PMEG4010CEJ,115", lcsc="C50704"),
         # 3.3 V: RT9080, 600 mA (current limit at least 610 mA) with 2 uA quiescent, so Wi-Fi's

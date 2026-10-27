@@ -232,18 +232,23 @@ The C3 boards have GPIO0 and GPIO1 free, so all four keys are direct wake pins t
     its worst corner and 3.56 V cold: about the **Low battery** thresholds.
 
   Below these, an unplug that lands during a burst dips the rail under 3.0 V for as long as the
-  burst overlaps the gap: under a millisecond for an advert, up to the whole gap (about 4.5 ms) for
-  a Wi-Fi frame.
+  burst overlaps the gap: under a millisecond for an advert, up to the whole gap for a Wi-Fi frame:
+  about 4.5–5 ms typically, up to about 6.5 ms with Q1's threshold at its 1.3 V maximum (audit round
+  20).
 - **Battery divider (C3 boards).** It draws all the time. Rev A's 2 × 220 kΩ took about 9.5 µA at
   4.2 V, more than the regulator and the sleeping module together; rev B's 2 × 1 MΩ take about
   2 µA. D2 also drains the cell all the time: on battery it is reverse-biased by the cell, through
   R5. In simulation (audit round 19, 4.0 V cell, typical curves) rev A's 1N5819WS took 7 µA of
   18.5 µA total sleep current at 25 °C, and 32 µA of 43 µA at 60 °C; with a PMEG4010CEJ-class 0.7 µA
-  the total at 25 °C is 12.2 µA. So rev B fits the PMEG4010CEJ as D2 as well. C7 (100 nF) holds the midpoint, so the ADC samples from it rather than through the
+  the total at 25 °C is 12.2 µA. So rev B fits the PMEG4010CEJ as D2 as well. It still leaks when
+  hot: with the PMEG as D2 the total is about 23 µA at 60 °C, of which D2 is about 11 µA (audit round
+  20, same basis). C7 (100 nF) holds the midpoint, so the ADC samples from it rather than through the
   500 kΩ source. C7 does nothing for the pin's DC leakage, though: the ESP32-C3 allows up to 50 nA,
   which through 500 kΩ is up to 25 mV at the pin, 50 mV at the battery (11 mV with rev A's
   divider). With the ADC's own ±35 mV and the resistors' 1 %, a reading is good to about ±0.1 V
-  (root-sum-square) on guaranteed figures. A one-point calibration (VBAT is 4.2 V ±1 % when the
+  (root-sum-square) on Espressif's figures, which are given at 25 °C only (the ADC and the pin
+  leakage); the resistors' ±100 ppm/°C add about ±20 mV across −20 to 60 °C, and Espressif gives no
+  hot figure. Allow that margin against the Low-battery thresholds. A one-point calibration (VBAT is 4.2 V ±1 % when the
   charger terminates on USB) would remove most of it.
 - **MX switches** use the 5-pin PCB-mount footprint, which also takes 3-pin plate-mount switches.
   The boards aren't hot-swap. On the C3 board they mount on the back and are soldered from the
