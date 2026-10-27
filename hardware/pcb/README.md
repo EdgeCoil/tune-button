@@ -18,7 +18,8 @@ The MX boards put their switches in a 2 × 2 grid at the standard 19.05 mm keybo
 stand-ins.</sub>
 
 > **Status: rev A was ordered on 2026-10-25 (tag `rev-a`, all three boards on one JLC panel) and is
-> not yet built or tested.** Every board passes KiCad's electrical and design rules checks, with
+> not yet built or tested. This branch is rev B of the C3 boards (PMEG4010CEJ as D2 and D4, a
+> 2 × 1 MΩ battery divider; the XIAO board is unchanged): not yet ordered.** Every board passes KiCad's electrical and design rules checks, with
 > nothing unconnected and the board matching its schematic. The four-key firmware is written but
 > hasn't run on these boards yet (see [Firmware](#firmware)).
 
@@ -242,7 +243,7 @@ The C3 boards have GPIO0 and GPIO1 free, so all four keys are direct wake pins t
   18.5 µA total sleep current at 25 °C, and 32 µA of 43 µA at 60 °C; with a PMEG4010CEJ-class 0.7 µA
   the total at 25 °C is 12.2 µA. So rev B fits the PMEG4010CEJ as D2 as well. It still leaks when
   hot: with the PMEG as D2 the total is about 23 µA at 60 °C with only the diodes' leakage taken hot
-  (the module and regulator at their 25 °C figures, which is all their makers give), of which D2 is
+  (the module, regulator and charger at their 25 °C figures, which is all their makers give), of which D2 is
   about 11 µA (audit round 20, same basis). C7 (100 nF) holds the midpoint, so the ADC samples from it rather than through the
   500 kΩ source. C7 does nothing for the pin's DC leakage, though: the ESP32-C3 allows up to 50 nA,
   which through 500 kΩ is up to 25 mV at the pin, 50 mV at the battery (11 mV with rev A's
