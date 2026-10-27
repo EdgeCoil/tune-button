@@ -214,18 +214,26 @@ def variant_c3():
         # on after an unplug (3V3 >= 3.0 V needs the cell above 3.0 V + VF + the LDO's dropout + the
         # cell's sag). Reverse: on USB it is reverse-biased
         # 0.5-1 V from VSYS into the cell, and its leakage trickle-charges a full cell.
-        # Rev A's 1N5819WS: VF <= 0.6 V @ 1 A but ~136 uA into a full cell at 60 C (sim10).
+        # Rev A's 1N5819WS: VF <= 0.6 V @ 1 A, but ~27 uA typical into a full cell at 60 C (~136 uA for
+        # a part leaking 5x typical; sim10).
         # Rev B tried the SD103AWS (5 uA max) first; its VF (0.6 V max at 200 mA) moved the burst limit
         # to a ~3.9 V cell (audit round 16). Rev B's PMEG4010CEJ (Nexperia, SOD323F, fits this land):
         # VF <= 0.49 V @ 500 mA: with the RT9080's dropout and the cell's sag, a 350 mA burst in the
         # unplug gap holds 3V3 >= 3.0 V to a ~3.7 V cell (~3.9 V at the worst LDO corner; audit round 17),
-        # ~9 uA typical at 1 V / 60 C: ~15x less leakage than rev A, at the cost of ~0.1 V of burst headroom.
+        # ~9 uA typical at 1 V / 60 C: ~3x less leakage than rev A on typical figures (more against a
+        # high-leakage part), at the cost of ~0.1 V of burst headroom.
         # An ideal-diode IC (LM66100, TPS2116, MAX40200) was rejected: all are 6 V absolute maximum,
         # and VSYS reaches 6.28 V at plug-in (rev A worst case, routed copper).
         Part("D4", "Device:D_Schottky", "Diode_SMD:D_SOD-323", "PMEG4010CEJ", {"1": "VSYS", "2": "VBAT"},
              (37.0, 29.8), 0, mpn="PMEG4010CEJ,115", lcsc="C50704"),
-        Part("D2", "Diode:1N5819WS", "Diode_SMD:D_SOD-323", "1N5819WS", {"1": "VSYS", "2": "VBUS"},
-             (37.0, 23.0), 0, mpn="1N5819WS", lcsc="C191023"),
+        # D2, VBUS -> VSYS. On battery it is reverse-biased by the whole cell (Q1 on, so VSYS ~ VBAT, and
+        # R5 holds VBUS at 0 V) for the life of the device, and its leakage drains the cell through R5.
+        # Rev A's 1N5819WS (~7 uA typical at 4 V / 25 C, ~32 uA at 60 C; 0.5 mA guaranteed) was the
+        # largest sleep load once the divider went to 1M (audit round 19). Rev B uses the same
+        # PMEG4010CEJ as D4: ~0.6 uA typical at 25 C, ~8 uA at 60 C, 50 uA guaranteed at 40 V. Same land, no
+        # extra type fee; VF <= 0.39 V @ 100 mA, IFSM 10 A.
+        Part("D2", "Device:D_Schottky", "Diode_SMD:D_SOD-323", "PMEG4010CEJ", {"1": "VSYS", "2": "VBUS"},
+             (37.0, 23.0), 0, mpn="PMEG4010CEJ,115", lcsc="C50704"),
         # 3.3 V: RT9080, 600 mA (current limit at least 610 mA) with 2 uA quiescent, so Wi-Fi's
         # 350 mA bursts don't sag the rail (a JLC Extended part). It has the AP2112K's pinout; EN is
         # tied on. Its operating limit is 5.5 V in (6.5 V absolute), so C1's damping resistor matters.

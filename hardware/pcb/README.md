@@ -94,10 +94,10 @@ Standard, and Standard needs at least 70 × 70 mm, which no single board is. Run
   the batteries and the buttons.
 
 **Part costs.** Parts are chosen to keep JLC's per-type fee down:
-- **Basic or Preferred, no fee:** every passive, the LEDs, the MOSFET, the 1N4148WS (XIAO D1) and the 1N5819WS (C3 boards' D2), the tact
+- **Basic or Preferred, no fee:** every passive, the LEDs, the MOSFET, the 1N4148WS (XIAO D1), the tact
   switches, the TP4054 charger and the SRV05-4 ESD part.
 - **Extended, one fee per type:** eight types since rev B, namely the ESP32-C3 module, the USB-C
-  socket, the battery JST, the RT9080 regulator, the C3 boards' D4 (PMEG4010CEJ), `c3-jst`'s 7-pin
+  socket, the battery JST, the RT9080 regulator, the C3 boards' D2 and D4 (one type, PMEG4010CEJ), `c3-jst`'s 7-pin
   JST, and the XIAO board's sockets (C2932672, 8.5 mm tall) and header (C492401).
 
 Catalogue status changes, and the build doesn't check it.
@@ -217,11 +217,11 @@ The C3 boards have GPIO0 and GPIO1 free, so all four keys are direct wake pins t
 - **Use cells with a protection board.** D4, a Schottky across the battery FET, keeps the supply up
   for the few milliseconds after USB is unplugged. While on USB it is reverse-biased, and its
   leakage trickles into the cell; once charging finishes, only the cell's own protection board
-  stops a hot, permanently plugged-in board slowly overcharging it. Rev A's 1N5819WS is specified
-  at up to 0.5 mA at 40 V and 25 °C, and leaked about 136 µA into a full cell at 60 °C in
-  simulation. Rev B's PMEG4010CEJ leaks about 9 µA at 1 V and 60 °C (typical curve; its guarantee is
-  50 µA at 40 V and 25 °C). Neither maker guarantees a figure when hot. Ordinary LiPo cells with a
-  PCM are fine on either.
+  stops a hot, permanently plugged-in board slowly overcharging it. At 60 °C into a full cell, rev
+  A's 1N5819WS leaks about 27 µA on its typical curve (about 136 µA in simulation for a part leaking
+  five times typical). Rev B's PMEG4010CEJ leaks about 9 µA (typical curve, 1 V). Guarantees don't
+  bound either: 1N5819WS 0.5 mA at 40 V and 25 °C (10 mA at 100 °C); PMEG4010CEJ 50 µA at 40 V and
+  25 °C, with no hot figure. Ordinary LiPo cells with a PCM are fine on either.
 - **Unplugging USB during a radio burst.** For the few milliseconds after unplugging, D4 alone feeds
   the regulator, so a burst in that window drops the rail by D4's drop, the regulator's dropout and
   the cell's sag together. To keep 3V3 at 3.0 V or more with rev B's PMEG4010CEJ at its guaranteed
@@ -231,11 +231,15 @@ The C3 boards have GPIO0 and GPIO1 free, so all four keys are direct wake pins t
   - the BLE firmware's ~100 mA advert bursts need about 3.46 V with a typical regulator, 3.52 V at
     its worst corner and 3.56 V cold: about the **Low battery** thresholds.
 
-  Below these, an unplug that lands during a burst dips the rail under 3.0 V for less than a
-  millisecond.
+  Below these, an unplug that lands during a burst dips the rail under 3.0 V for as long as the
+  burst overlaps the gap: under a millisecond for an advert, up to the whole gap (about 4.5 ms) for
+  a Wi-Fi frame.
 - **Battery divider (C3 boards).** It draws all the time. Rev A's 2 × 220 kΩ took about 9.5 µA at
   4.2 V, more than the regulator and the sleeping module together; rev B's 2 × 1 MΩ take about
-  2 µA. C7 (100 nF) holds the midpoint, so the ADC samples from it rather than through the
+  2 µA. D2 also drains the cell all the time: on battery it is reverse-biased by the cell, through
+  R5. In simulation (audit round 19, 4.0 V cell, typical curves) rev A's 1N5819WS took 7 µA of
+  18.5 µA total sleep current at 25 °C, and 32 µA of 43 µA at 60 °C; with a PMEG4010CEJ-class 0.7 µA
+  the total at 25 °C is 12.2 µA. So rev B fits the PMEG4010CEJ as D2 as well. C7 (100 nF) holds the midpoint, so the ADC samples from it rather than through the
   500 kΩ source. C7 does nothing for the pin's DC leakage, though: the ESP32-C3 allows up to 50 nA,
   which through 500 kΩ is up to 25 mV at the pin, 50 mV at the battery (11 mV with rev A's
   divider). With the ADC's own ±35 mV and the resistors' 1 %, a reading is good to about ±0.1 V
