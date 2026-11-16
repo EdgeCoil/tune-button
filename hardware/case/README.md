@@ -200,8 +200,12 @@ the big button's lid, `tune-button-c3-btn-lid.stl`.
   three screws from the top. Seven inserts in all: three in the base, four in the tower.
 - **The bill** grows out of the head's front-right curve and runs 30 mm along the front of the
   lid, past the keys, hooking down at the tip. It rests on the lid and clears the keycaps' travel by
-  1.5 mm. It is narrow with a sharp ridge, like a raven's, so its sides stay steep enough to print
-  without supports even where the ridge slopes gently.
+  1.5 mm. It is narrow with a sharp ridge, like a raven's, so its sides stay steep. The ridge
+  itself is too shallow to print in air, though: printed roof-down it is the bill's underside and
+  climbs from the head at 12-34°. So the tower STL carries a **breakaway fin** under it: a 1.2 mm
+  web standing on the bed with a foot, meeting the ridge through a row of 0.5 mm teeth. Snap it
+  off sideways after printing and sand the ridge. It is only in the print (`piece="tower"`),
+  never in the assembly.
 - **The eye:** a 0.6 mm groove round the button's head (`eye_ring`). Fill it with paint, or print
   the first layers in a second colour.
 - **Suggested colours:** matte black, with a red or amber button for the eye.
@@ -212,7 +216,8 @@ the big button's lid, `tune-button-c3-btn-lid.stl`.
 
 ### Printing
 
-No supports for any part, 0.2 mm layers, 3 or more perimeters for the bosses.
+No supports for any part (the raven's bill has its own breakaway fin), 0.2 mm layers, 3 or more
+perimeters for the bosses.
 - The base prints floor down.
 - The lid STL is already upside down: its top face goes on the bed, and the skirt, bosses and
   posts grow up from it. Turn on elephant-foot compensation, or the first layer narrows the MX

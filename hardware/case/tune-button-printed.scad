@@ -432,6 +432,27 @@ module beak_station(st) translate([step_x + riser_t + st[0], -beak_y, plate_top_
     rotate([90, 0, 90]) linear_extrude(height = 0.01)
         polygon([[-st[2], 0], [st[2], 0], [0, st[1]]]);
 module beak3d() for (i = [0 : len(beak) - 2]) hull() { beak_station(beak[i]); beak_station(beak[i + 1]); }
+// raven, print only: a breakaway fin under the bill. Printed roof-down the bill's ridge is its
+// underside and climbs from the head at 12-34 deg, too shallow to print in air. The fin stands on
+// the bed in the ridge's plane and meets it through a row of short teeth (the neck) that snap off.
+// It starts 1 mm off the head's face, so it never fuses to the head, and has a foot on the bed.
+fin_t = 1.2; fin_neck_t = 0.5; fin_neck_h = 0.6; fin_tooth = [2.0, 1.0];  // tooth length, gap
+fin_foot = [5.0, 0.4];   // foot width across the fin, height
+function beak_x(i) = step_x + riser_t + beak[i][0];
+function beak_z(i) = plate_top_z + beak[i][1];
+module fin_band(t, z0, top) for (i = [0 : len(beak) - 2]) hull() for (j = [i, i + 1])
+    translate([beak_x(j), -beak_y - t / 2, beak_z(j) + z0]) cube([0.01, t, (top ? tower_top - beak_z(j) : fin_neck_h + 0.1) - z0]);
+module beak_fin() let(x0 = step_x + riser_t + 1, x1 = beak_x(len(beak) - 1)) intersection() {
+    translate([x0, -beak_y - fin_foot[0], plate_top_z]) cube([x1 - x0, 2 * fin_foot[0], tower_top - plate_top_z]);
+    union() {
+        fin_band(fin_t, fin_neck_h, true);
+        intersection() {   // the teeth: from 0.1 inside the ridge to the fin body
+            fin_band(fin_neck_t, -0.1, false);
+            for (x = [x0 : fin_tooth[0] + fin_tooth[1] : x1]) translate([x, -beak_y - 1, 0]) cube([fin_tooth[0], 2, tower_top + 1]);
+        }
+        translate([x0, -beak_y - fin_foot[0] / 2, tower_top - fin_foot[1]]) cube([x1 - x0, fin_foot[0], fin_foot[1]]);
+    }
+}
 // raven: the head's outline (board coordinates) at blend t, from the footprint (0) to the crown (1).
 // The front-left corner is the case's own, so it keeps at least the case's corner radius.
 module rrect4(b, rs) hull() for (i = [0 : 3]) {
@@ -542,7 +563,7 @@ echo(str("PRINTED ", variant, bigb ? " big_button" : "", rvn ? " raven" : "", ":
 if (piece == "base") base();
 else if (piece == "lid") translate([0, 0, lid_h]) rotate([180, 0, 0]) lid();   // top face on the bed
 else if (piece == "hood" && xiao) translate([0, 0, hood_top]) rotate([180, 0, 0]) hood();   // roof on the bed
-else if (piece == "tower" && bigb) translate([0, 0, tower_top]) rotate([180, 0, 0]) tower();  // roof on the bed
+else if (piece == "tower" && bigb) translate([0, 0, tower_top]) rotate([180, 0, 0]) { tower(); if (rvn) beak_fin(); }  // roof on the bed
 else if (piece == "assembly") {
     color("#d0d4dc") base();
     color("#4a4f58", 0.85) translate([0, 0, part_z]) lid();
