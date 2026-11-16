@@ -111,6 +111,15 @@ head_wall = 2.0;
 // holes in it. tseat: the heads' seat in the base, for the same 5.2 mm engagement as the others.
 eye_ring = [15.4, 16.0, 0.6];         // a groove round the button's head: inner, outer radius, depth
 
+// Optional text debossed into the lid's flat top, centred at lid_text_c (board coordinates, y
+// down), between the back screws and the LEDs. Empty: none. 0.6 mm deep leaves 0.9 of the 1.5 mm
+// plate; printed face down, the letters' floors are short bridges.
+lid_text = "";
+lid_text_size = 5.0;
+lid_text_depth = 0.6;
+lid_text_font = "DejaVu Sans:style=Bold";
+function lid_text_c() = [(pouter[0] + pouter[2]) / 2, 9.5];
+
 /* [Shell] */
 pwall = 5.5;          // walls; thick enough for an insert boss to clear the board's corner
 floor_t = 2.0;
@@ -345,6 +354,9 @@ module lid() {
         translate([0, 0, -part_z]) usb_cut();
         for (c = keys) translate([c[0], -c[1], 0]) mx_cut(lid_h);
         for (l = leds) translate([l[0], -l[1], -1]) cylinder(d = led_hole, h = lid_h + 2);
+        if (lid_text != "") translate([lid_text_c()[0], -lid_text_c()[1], lid_h - lid_text_depth])
+            linear_extrude(height = lid_text_depth + 1)
+                text(lid_text, size = lid_text_size, font = lid_text_font, halign = "center", valign = "center");
         for (c = lid_screws) translate([c[0], -c[1], 0]) screw_way(lid_h - screw_head[1], c == TM ? [0, 1] : corner_out(c));
     }
 }
