@@ -364,6 +364,17 @@ uint8_t wake_key() {
 
 uint8_t last_keys = 0;  // keys down at the last look, so a held key is not a new press
 
+// Why the last sleep happened, kept in RTC memory through deep sleep and printed on the next wake.
+struct SleepNote {
+  uint32_t magic;      // SLEEP_NOTE_MAGIC once written; anything else is a cold boot
+  uint32_t awake_ms;   // how long that wake lasted
+  uint32_t usb_ms;     // how long of it was spent waiting awake on USB (0: no host at the check)
+  uint32_t sleeps;     // deep sleeps since power-on
+};
+constexpr uint32_t SLEEP_NOTE_MAGIC = 0x74625a5a;
+RTC_DATA_ATTR SleepNote sleep_note;
+uint32_t usb_wait_ms = 0;
+
 // One wake: send what the keys do until they settle, the burst ends and nothing is held.
 void session(uint8_t woke_by) {
   delay(DEBOUNCE_MS);
@@ -426,9 +437,25 @@ void session(uint8_t woke_by) {
 // instead of sleeping, so the serial port stays up for logs and uploads. Returns the key pressed
 // next, or 0 once the computer goes away.
 uint8_t wait_on_usb() {
+  struct Timer {  // adds this call's time to usb_wait_ms however it returns
+    uint32_t t0 = millis();
+    ~Timer() { usb_wait_ms += millis() - t0; }
+  } timer;
   // The plugged-in flag needs the host's frames, and after a reset or power-on the host takes a
   // few hundred ms to enumerate us again. A key wake is past this already (the burst is 10 s).
   while (millis() < 1500) delay(5);
+  static bool noted = false;  // once per wake, now that a host has had time to enumerate us
+  if (!noted && HWCDC::isPlugged()) {
+    noted = true;
+    Serial.print("\n");  // the first write after a quiet spell is dropped; it opens the way
+    delay(20);
+    if (sleep_note.magic == SLEEP_NOTE_MAGIC)
+      Serial.printf("tune-button: last wake lasted %u ms, %u ms of it waiting on usb; sleep %u, reset reason %d\n",
+                    (unsigned)sleep_note.awake_ms, (unsigned)sleep_note.usb_ms, (unsigned)sleep_note.sleeps,
+                    (int)esp_reset_reason());
+    else
+      Serial.printf("tune-button: cold boot, reset reason %d\n", (int)esp_reset_reason());
+  }
 #ifdef TB_USB_HEARTBEAT  // bench builds: show the raw key state once a second
   uint32_t beat = 0;
 #endif
@@ -489,6 +516,7 @@ void setup() {
   }
   Serial.println("tune-button: sleeping");
   Serial.flush();
+  sleep_note = {SLEEP_NOTE_MAGIC, millis(), usb_wait_ms, sleep_note.magic == SLEEP_NOTE_MAGIC ? sleep_note.sleeps + 1 : 1};
   sleep_now();
 }
 
