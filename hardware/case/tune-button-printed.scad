@@ -471,7 +471,16 @@ module head_outer() union() {
                      tband3d(twall, part_z, plate_top_z + 0.01); }
     for (k = [0 : len(head_prof) - 2]) hull() { head_slice(k); head_slice(k + 1); }
 }
-module raven_tower() {
+// The insert holes are cut from the whole tower, not just the columns: the columns overlap the
+// head's walls, and a hole cut from the column alone was filled back in by the wall (2026-11-18).
+module raven_tower() difference() {
+    raven_tower_solid();
+    for (c = tower_screws) translate([c[0], -c[1], part_z - 0.01]) {
+        cylinder(d = insert_hole, h = insert_depth);
+        translate([0, 0, 0.01]) mirror([0, 0, 1]) lead_in(insert_hole, lead_c);
+    }
+}
+module raven_tower_solid() {
     roof_z = tower_top - panel_t;
     difference() {
         union() { head_outer(); beak3d(); }
@@ -481,17 +490,11 @@ module raven_tower() {
             hull() { head_slice(k, true); head_slice(k + 1, true); }
     }
     // the screw columns, roof to base, and RM's corner fill; inside the head's outline
-    difference() {
-        intersection() {
-            head_outer();
-            union() {
-                for (c = tower_screws) translate([c[0], -c[1], part_z]) cylinder(d = boss_d, h = tower_top - part_z);
-                tband3d([RM[0], step_y, step_x, RM[1]], part_z, tower_top);
-            }
-        }
-        for (c = tower_screws) translate([c[0], -c[1], part_z - 0.01]) {
-            cylinder(d = insert_hole, h = insert_depth);
-            translate([0, 0, 0.01]) mirror([0, 0, 1]) lead_in(insert_hole, lead_c);
+    intersection() {
+        head_outer();
+        union() {
+            for (c = tower_screws) translate([c[0], -c[1], part_z]) cylinder(d = boss_d, h = tower_top - part_z);
+            tband3d([RM[0], step_y, step_x, RM[1]], part_z, tower_top);
         }
     }
 }
