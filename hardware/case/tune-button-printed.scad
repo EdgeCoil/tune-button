@@ -32,7 +32,7 @@ include <stack.scad>
 variant = "c3";      // the data in stack.scad is selected by this
 part = "none";       // stack.scad draws nothing of its own
 
-piece = "assembly";  // "base" | "lid" | "hood" | "assembly" | "none"
+piece = "assembly";  // "base" | "lid" | "lid_text" | "hood" | "assembly" | "none"
 // How the switches meet the plate:
 //   "over"  the switches are soldered to the board first and the lid goes down over them, so the
 //           holes clear the switch's widest part (16.3 mm, measured on the board's switches; 15.6 is the
@@ -119,6 +119,12 @@ lid_text_size = 5.0;
 lid_text_depth = 0.6;
 lid_text_font = "DejaVu Sans:style=Bold";
 function lid_text_c() = [(pouter[0] + pouter[2]) / 2, 9.5];
+// The letters, in the lid's frame, from the recess floor up to the top face plus over. The recess
+// is lid_text3d(1); piece="lid_text" is lid_text3d(0), an inlay that fills it exactly, for printing
+// the text in a second colour (load it with the lid as one object, two parts).
+module lid_text3d(over) translate([lid_text_c()[0], -lid_text_c()[1], lid_h - lid_text_depth])
+    linear_extrude(height = lid_text_depth + over)
+        text(lid_text, size = lid_text_size, font = lid_text_font, halign = "center", valign = "center");
 
 /* [Shell] */
 pwall = 5.5;          // walls; thick enough for an insert boss to clear the board's corner
@@ -354,9 +360,7 @@ module lid() {
         translate([0, 0, -part_z]) usb_cut();
         for (c = keys) translate([c[0], -c[1], 0]) mx_cut(lid_h);
         for (l = leds) translate([l[0], -l[1], -1]) cylinder(d = led_hole, h = lid_h + 2);
-        if (lid_text != "") translate([lid_text_c()[0], -lid_text_c()[1], lid_h - lid_text_depth])
-            linear_extrude(height = lid_text_depth + 1)
-                text(lid_text, size = lid_text_size, font = lid_text_font, halign = "center", valign = "center");
+        if (lid_text != "") lid_text3d(1);
         for (c = lid_screws) translate([c[0], -c[1], 0]) screw_way(lid_h - screw_head[1], c == TM ? [0, 1] : corner_out(c));
     }
 }
@@ -565,6 +569,7 @@ echo(str("PRINTED ", variant, bigb ? " big_button" : "", rvn ? " raven" : "", ":
 
 if (piece == "base") base();
 else if (piece == "lid") translate([0, 0, lid_h]) rotate([180, 0, 0]) lid();   // top face on the bed
+else if (piece == "lid_text" && lid_text != "") translate([0, 0, lid_h]) rotate([180, 0, 0]) lid_text3d(0);   // the inlay, as the lid
 else if (piece == "hood" && xiao) translate([0, 0, hood_top]) rotate([180, 0, 0]) hood();   // roof on the bed
 else if (piece == "tower" && bigb) translate([0, 0, tower_top]) rotate([180, 0, 0]) { tower(); if (rvn) beak_fin(); }  // roof on the bed
 else if (piece == "assembly") {
