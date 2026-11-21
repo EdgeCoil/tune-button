@@ -47,12 +47,14 @@ VARIANTS = {
     "c3-jst": ("c3-jst", None, +1, 7.6, 6.0),
     "c3-btn": ("c3", 46.0, -1, 9.6, 8.0),     # printed only: tune-button-printed.scad big_button
     "c3-raven": ("c3", 46.0, -1, 9.6, 8.0),   # printed only: big_button with raven (beak on the tower)
+    "c3-raven-tr": ("c3", 46.0, -1, 9.6, 8.0),   # the raven with a screw in the antenna corner (tr_screw)
 }
 STACKED = ("xiao", "c3", "c3-jst")            # the variants stack.scad builds
 # openscad -D arguments that select each printed variant in tune-button-printed.scad
 PRINTED_DEFINES = {"c3-btn": ["-D", 'variant="c3"', "-D", "big_button=true"],
-                   "c3-raven": ["-D", 'variant="c3"', "-D", "big_button=true", "-D", "raven=true"]}
-BIG_BUTTON = ("c3-btn", "c3-raven")
+                   "c3-raven": ["-D", 'variant="c3"', "-D", "big_button=true", "-D", "raven=true"],
+                   "c3-raven-tr": ["-D", 'variant="c3"', "-D", "big_button=true", "-D", "raven=true", "-D", "tr_screw=true"]}
+BIG_BUTTON = ("c3-btn", "c3-raven", "c3-raven-tr")
 
 
 def printed_echo(v, key):
@@ -326,6 +328,7 @@ PRINTED = {   # variant: its printed parts, each in its assembled position
     "xiao": [("base", "base();"), ("lid", "translate([0, 0, part_z]) lid();"), ("hood", "hood();")],
     "c3-btn": [("base", "base();"), ("lid", "translate([0, 0, part_z]) lid();"), ("tower", "tower();")],
     "c3-raven": [("base", "base();"), ("lid", "translate([0, 0, part_z]) lid();"), ("tower", "tower();")],
+    "c3-raven-tr": [("base", "base();"), ("lid", "translate([0, 0, part_z]) lid();"), ("tower", "tower();")],
 }
 
 

@@ -32,7 +32,7 @@ include <stack.scad>
 variant = "c3";      // the data in stack.scad is selected by this
 part = "none";       // stack.scad draws nothing of its own
 
-piece = "assembly";  // "base" | "lid" | "lid_text" | "hood" | "assembly" | "none"
+piece = "assembly";  // "base" | "base_text" | "lid" | "lid_text" | "lid_art" | "hood" | "assembly" | "none"
 // How the switches meet the plate:
 //   "over"  the switches are soldered to the board first and the lid goes down over them, so the
 //           holes clear the switch's widest part (16.3 mm, measured on the board's switches; 15.6 is the
@@ -126,6 +126,41 @@ module lid_text3d(over) translate([lid_text_c()[0], -lid_text_c()[1], lid_h - li
     linear_extrude(height = lid_text_depth + over)
         text(lid_text, size = lid_text_size, font = lid_text_font, halign = "center", valign = "center");
 
+// Optional line art inlaid in the lid's flat top, in the same place as lid_text (use one or the
+// other): an SVG file, centred on its drawing, turned by lid_art_rot so its long axis runs along
+// x, scaled to lid_art_len along x, tilted by lid_art_tilt and centred at lid_art_c (board
+// coordinates). lid_art_w > 0 draws the drawing's outline as a line that wide (line art from a
+// silhouette); 0 fills it. 0.8 is two 0.4 mm nozzle lines. piece="lid_art" is the inlay.
+lid_art = "";
+lid_art_rot = 0;         // -45.5 for the game-icons feather (its quill runs corner to corner)
+lid_art_len = 70;
+lid_art_tilt = 14;
+lid_art_c = [3.0, 14.5];    // 70 x 14 deg here: the middle of the poses clear of the screw notches and LEDs by 0.8 (big_button lid)
+lid_art_w = 0.8;
+lid_art_depth = 0.6;
+module lid_art2d0() translate([lid_art_c[0], -lid_art_c[1]]) rotate(lid_art_tilt)
+    resize([lid_art_len, 0], auto = true) rotate(lid_art_rot) import(lid_art, center = true);
+module lid_art2d() if (lid_art_w > 0) difference() {
+    offset(delta = lid_art_w / 2) lid_art2d0();
+    offset(delta = -lid_art_w / 2) lid_art2d0();
+} else lid_art2d0();
+module lid_art3d(over) translate([0, 0, lid_h - lid_art_depth])
+    linear_extrude(height = lid_art_depth + over) lid_art2d();
+
+// Optional text debossed into the base's underside, to read with the case turned over (left to
+// right), centred at base_text_c (board coordinates). A string, or a list of lines.
+// piece="base_text" is its inlay, in the base's print frame (floor on the bed).
+base_text = "";
+base_text_size = 7.0;
+base_text_depth = 0.6;
+base_text_pitch = 1.45;   // line spacing, in text heights
+base_text_c = [3.9, 53.0];
+module base_text3d(over) let(ls = is_list(base_text) ? base_text : [base_text], n = len(ls))
+    translate([base_text_c[0], -base_text_c[1], -over]) mirror([1, 0, 0])
+        linear_extrude(height = base_text_depth + over)
+            for (i = [0 : n - 1]) translate([0, ((n - 1) / 2 - i) * base_text_size * base_text_pitch])
+                text(ls[i], size = base_text_size, font = lid_text_font, halign = "center", valign = "center");
+
 /* [Shell] */
 pwall = 5.5;          // walls; thick enough for an insert boss to clear the board's corner
 floor_t = 2.0;
@@ -181,8 +216,14 @@ LM = [pouter[0] + cif, step_y + boss_d / 2 + 0.3];
 // RM: the tower's inner back corner, its boss tangent to both riser faces (and 0.2 clear of the
 // lid's cut edges below them). In the base it is joined to the cell's fence by a web.
 RM = [step_x - boss_d / 2, step_y + boss_d / 2];
-pscrews = bigb ? [TL, LM, BL, TM, BM, RM, BR] : variant == "c3" ? [TL, BL, BR] : [TL, TR, BL, BR];
-has_peg = variant == "c3";
+// c3: tr_screw = true puts a screw in the antenna corner as well, in place of the peg: an M3 x 8
+// and a heat-set insert like the others. The peg was there to keep metal ~5 mm from the module's
+// antenna; with the screw, check the range if it matters.
+tr_screw = false;
+trs = tr_screw && variant == "c3";
+pscrews = concat(bigb ? [TL, LM, BL, TM, BM, RM, BR] : variant == "c3" ? [TL, BL, BR] : [TL, TR, BL, BR],
+                 trs ? [TR] : []);
+has_peg = variant == "c3" && !trs;
 ppeg = TR;
 peg_d = 3.0;
 peg_h = 4.0;
@@ -195,7 +236,7 @@ hood_top = N * t;                     // 33, the stack's visor height
 cap_t = 3.0;
 cap_z = hood_top - cap_t;             // roof underside, 1 mm over the XIAO's USB-C
 hood_screws = xiao ? [TL, TR] : [];   // through the hood, down through notches in the lid
-lid_screws = xiao ? [BL, BR] : bigb ? [TL, TM, BR] : pscrews;
+lid_screws = xiao ? [BL, BR] : bigb ? concat([TL, TM, BR], trs ? [TR] : []) : pscrews;
 tower_screws = bigb ? [LM, BL, BM, RM] : [];
 // The XIAO ESP32C3's FPC antenna: 40 x 20 mm (ESTIMATE, from a supplier's spec sheet; measure
 // yours), on an 80 mm lead. Its pocket is centred under the roof, away from the screws.
@@ -297,6 +338,7 @@ module base() {
             }
         }
         usb_cut();
+        if (base_text != "" && base_text != []) base_text3d(1);
         for (s = rvn ? lid_screws : pscrews) translate([s[0], -s[1], 0]) {
             translate([0, 0, part_z - insert_depth]) cylinder(d = insert_hole, h = insert_depth + 1);
             translate([0, 0, part_z]) lead_in(insert_hole, lead_c);
@@ -361,6 +403,7 @@ module lid() {
         for (c = keys) translate([c[0], -c[1], 0]) mx_cut(lid_h);
         for (l = leds) translate([l[0], -l[1], -1]) cylinder(d = led_hole, h = lid_h + 2);
         if (lid_text != "") lid_text3d(1);
+        if (lid_art != "") lid_art3d(1);
         for (c = lid_screws) translate([c[0], -c[1], 0]) screw_way(lid_h - screw_head[1], c == TM ? [0, 1] : corner_out(c));
     }
 }
@@ -570,6 +613,8 @@ echo(str("PRINTED ", variant, bigb ? " big_button" : "", rvn ? " raven" : "", ":
 if (piece == "base") base();
 else if (piece == "lid") translate([0, 0, lid_h]) rotate([180, 0, 0]) lid();   // top face on the bed
 else if (piece == "lid_text" && lid_text != "") translate([0, 0, lid_h]) rotate([180, 0, 0]) lid_text3d(0);   // the inlay, as the lid
+else if (piece == "lid_art" && lid_art != "") translate([0, 0, lid_h]) rotate([180, 0, 0]) lid_art3d(0);   // the inlay, as the lid
+else if (piece == "base_text" && base_text != "") base_text3d(0);   // the inlay, as the base
 else if (piece == "hood" && xiao) translate([0, 0, hood_top]) rotate([180, 0, 0]) hood();   // roof on the bed
 else if (piece == "tower" && bigb) translate([0, 0, tower_top]) rotate([180, 0, 0]) { tower(); if (rvn) beak_fin(); }  // roof on the bed
 else if (piece == "assembly") {
