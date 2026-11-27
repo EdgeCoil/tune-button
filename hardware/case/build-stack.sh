@@ -78,3 +78,7 @@ for p in base lid; do
     openscad -q -D 'variant="c3"' -D tr_screw=true -D "piece=\"$p\"" -o "tune-button-c3-tr-$p.stl" tune-button-printed.scad
 done
 echo "c3, antenna-corner screw: tune-button-c3-tr-base.stl tune-button-c3-tr-lid.stl"
+# The plain c3 with a split-ring tunnel through the back-left corner (keyring = true); lids unchanged.
+openscad -q -D 'variant="c3"' -D keyring=true -D 'piece="base"' -o tune-button-c3-ring-base.stl tune-button-printed.scad
+openscad -q -D 'variant="c3"' -D tr_screw=true -D keyring=true -D 'piece="base"' -o tune-button-c3-tr-ring-base.stl tune-button-printed.scad
+echo "c3 keyring: tune-button-c3-ring-base.stl (with tune-button-c3-lid.stl), tune-button-c3-tr-ring-base.stl (with tune-button-c3-tr-lid.stl)"

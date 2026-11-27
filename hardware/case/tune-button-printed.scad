@@ -229,6 +229,22 @@ peg_d = 3.0;
 peg_h = 4.0;
 corners = has_peg ? concat(pscrews, [ppeg]) : pscrews;
 
+/* [Keyring tunnel (c3 only)] */
+// Horizontal split-ring tunnel through the back-left (TL) corner of the base.
+keyring = false;
+ring_od = 25;
+ring_wire = 2.0;
+has_keyring = keyring && variant == "c3" && !bigb;
+ring_r = (ring_od - ring_wire) / 2;   // 11.5 mm centreline radius
+ring_tun_d = ring_wire + 1.8;          // 3.8 mm (>= ring_wire + 1.6)
+ring_tun_r = ring_tun_d / 2;
+ring_z = 8.5;                          // horizontal plane height (6.6 mm above bed, inside insert z = 8..15)
+ring_chamfer = 0.4;                    // entry-hole chamfer on the outer faces
+ring_block_wall = 3.0;                 // solid plastic between tunnel and cavity (>= 2.5)
+ring_block_r = ring_r + ring_tun_r + ring_block_wall;  // 16.4 mm radius around the outer corner
+ring_block_top = pboard_bottom_z - 0.4;                // 14.0 mm, clear below the board (14.4)
+ring_block_c = 0.5;                    // top inner edge chamfer on the corner block
+
 /* [xiao: the hood] */
 xiao = variant == "xiao";
 hood_y = hood[3];                     // the hood covers y < hood_y; the lid's plate starts there
@@ -312,6 +328,43 @@ module mx_cut(h, hole = pmx_hole) {
         square(hole + 2 * mx_c, center = true);
 }
 
+// Self-supporting 45-degree teardrop cross-section for horizontal tunnels, tip pointing +Y.
+module teardrop2d(r) hull() {
+    circle(r = r, $fn = 48);
+    polygon([[-r / sqrt(2), r / sqrt(2)], [r / sqrt(2), r / sqrt(2)], [0, r * sqrt(2)]]);
+}
+
+// Solid corner block thickening TL into the cavity so the tunnel keeps >= 2.5 mm wall all round.
+module ring_corner_block() intersection() {
+    outer3d(part_z, bed_c, seam_c);
+    translate([pouter[0], -pouter[1], 0]) hull() {
+        cylinder(r = ring_block_r, h = ring_block_top - ring_block_c, $fn = 96);
+        cylinder(r = ring_block_r - ring_block_c, h = ring_block_top, $fn = 96);
+    }
+}
+
+// Split-ring tunnel through the TL corner in the z = ring_z plane, plus 0.4 mm entry chamfers.
+// `shift` moves the tunnel radially toward TL (used by check-ring.py's positive control).
+module ring_tunnel(shift = 0) translate([-shift / sqrt(2), shift / sqrt(2), 0]) {
+    translate([pouter[0], -pouter[1], ring_z]) rotate([0, 0, -100])
+        rotate_extrude(angle = 110, $fn = 96)
+            translate([ring_r, 0]) teardrop2d(ring_tun_r);
+    // Entry chamfer on the left outer face (x = pouter[0]).
+    translate([pouter[0], -pouter[1] - ring_r, ring_z]) hull() {
+        translate([-0.1, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = 0.01)
+            offset(delta = ring_chamfer + 0.1) teardrop2d(ring_tun_r);
+        translate([ring_chamfer, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = 0.01)
+            teardrop2d(ring_tun_r);
+    }
+    // Entry chamfer on the back outer face (y = -pouter[1]).
+    translate([pouter[0] + ring_r, -pouter[1], ring_z]) hull() {
+        translate([0, 0.1, 0]) rotate([90, 0, 0]) linear_extrude(height = 0.01)
+            offset(delta = ring_chamfer + 0.1) teardrop2d(ring_tun_r);
+        translate([0, -ring_chamfer, 0]) rotate([90, 0, 0]) linear_extrude(height = 0.01)
+            teardrop2d(ring_tun_r);
+    }
+}
+
 module base() {
     difference() {
         union() {
@@ -320,6 +373,7 @@ module base() {
                 translate([0, 0, floor_t]) linear_extrude(height = part_z) top_view() pin2d();
             }
             corner_bosses(part_z, bed_c, seam_c);
+            if (has_keyring) ring_corner_block();
             // raven: the through bosses are wider, round their counterbores
             if (rvn) intersection() { outer3d(part_z, bed_c, seam_c);
                 for (c = tower_screws) translate([c[0], -c[1], 0]) cylinder(d = 9.0, h = part_z); }
@@ -353,6 +407,7 @@ module base() {
             translate([0, 0, part_z - peg_h - 0.5]) cylinder(d = peg_d + 2 * gapf, h = peg_h + 1);
             translate([0, 0, part_z]) lead_in(peg_d + 2 * gapf, lead_c);
         }
+        if (has_keyring) ring_tunnel();
     }
 }
 

@@ -49,10 +49,14 @@ VARIANTS = {
     "c3-raven": ("c3", 46.0, -1, 9.6, 8.0),   # printed only: big_button with raven (beak on the tower)
     "c3-raven-tr": ("c3", 46.0, -1, 9.6, 8.0),   # the raven with a screw in the antenna corner (tr_screw)
     "c3-tr": ("c3", 46.0, -1, 16.0, 14.4),    # printed only: plain c3 with a screw in the antenna corner (tr_screw)
+    "c3-ring": ("c3", 46.0, -1, 16.0, 14.4),  # printed only: c3 with TL split-ring tunnel (keyring)
+    "c3-tr-ring": ("c3", 46.0, -1, 16.0, 14.4),  # printed only: c3 with tr_screw and TL split-ring tunnel
 }
 STACKED = ("xiao", "c3", "c3-jst")            # the variants stack.scad builds
 # openscad -D arguments that select each printed variant in tune-button-printed.scad
 PRINTED_DEFINES = {"c3-tr": ["-D", 'variant="c3"', "-D", "tr_screw=true"],
+                   "c3-ring": ["-D", 'variant="c3"', "-D", "keyring=true"],
+                   "c3-tr-ring": ["-D", 'variant="c3"', "-D", "tr_screw=true", "-D", "keyring=true"],
                    "c3-btn": ["-D", 'variant="c3"', "-D", "big_button=true"],
                    "c3-raven": ["-D", 'variant="c3"', "-D", "big_button=true", "-D", "raven=true"],
                    "c3-raven-tr": ["-D", 'variant="c3"', "-D", "big_button=true", "-D", "raven=true", "-D", "tr_screw=true"]}
@@ -328,6 +332,8 @@ def volume(inc, body, defines):
 PRINTED = {   # variant: its printed parts, each in its assembled position
     "c3": [("base", "base();"), ("lid", "translate([0, 0, part_z]) lid();")],
     "c3-tr": [("base", "base();"), ("lid", "translate([0, 0, part_z]) lid();")],
+    "c3-ring": [("base", "base();"), ("lid", "translate([0, 0, part_z]) lid();")],
+    "c3-tr-ring": [("base", "base();"), ("lid", "translate([0, 0, part_z]) lid();")],
     "xiao": [("base", "base();"), ("lid", "translate([0, 0, part_z]) lid();"), ("hood", "hood();")],
     "c3-btn": [("base", "base();"), ("lid", "translate([0, 0, part_z]) lid();"), ("tower", "tower();")],
     "c3-raven": [("base", "base();"), ("lid", "translate([0, 0, part_z]) lid();"), ("tower", "tower();")],

@@ -109,6 +109,25 @@ Printed alternatives to the `c3` and `xiao` stacks, from one file, `tune-button-
   - **`c3`:** the corner next to the module's antenna has no screw: a printed peg on the lid drops
     into a socket in the base instead. A brass insert there would be as bad as a steel screw.
 
+### Keyring tunnel (`c3`)
+
+`-D keyring=true` (with `variant="c3"`, ignored when `big_button=true`) cuts a horizontal split-ring
+tunnel through the back-left (`TL`) corner of the base so a split ring threads around the corner
+without adding any external lug.
+
+- **Parameters:** `keyring = false` (default), `ring_od = 25` (outer diameter in mm), and
+  `ring_wire = 2.0` (wire diameter in mm). The tunnel follows an arc of centreline radius
+  `(ring_od - ring_wire) / 2` in the horizontal `z = 8.5` mm plane with a `ring_wire + 1.8` mm
+  self-supporting 45° teardrop cross-section, `0.4` mm entry chamfers on the outer faces, and a
+  solid corner block inside the cavity keeping at least `2.5` mm of plastic around the tunnel and
+  over `2.5` mm to the `TL` insert hole.
+- **Lids are unchanged:** use the standard `tune-button-c3-lid.stl` (or the `tr_screw=true` lid).
+- **Build the two base STLs:**
+  ```sh
+  openscad -D 'variant="c3"' -D keyring=true -D 'piece="base"' -o tune-button-c3-ring-base.stl tune-button-printed.scad
+  openscad -D 'variant="c3"' -D tr_screw=true -D keyring=true -D 'piece="base"' -o tune-button-c3-tr-ring-base.stl tune-button-printed.scad
+  ```
+
 ### `xiao`: the hood and the antenna
 
 The XIAO stands 13 mm above the board on its sockets, so a hood covers it, like the stack's visor.
