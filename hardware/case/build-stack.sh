@@ -73,3 +73,8 @@ echo "c3 raven, antenna-corner screw: tune-button-c3-raven-tr-base.stl tune-butt
 # A test plate for the MX hole size (see tune-button-mx-gauge.scad).
 openscad -q -o tune-button-mx-gauge.stl tune-button-mx-gauge.scad
 echo "MX hole gauge: tune-button-mx-gauge.stl"
+# The plain c3 (keys only) with a fourth lid screw in the antenna corner (tr_screw = true).
+for p in base lid; do
+    openscad -q -D 'variant="c3"' -D tr_screw=true -D "piece=\"$p\"" -o "tune-button-c3-tr-$p.stl" tune-button-printed.scad
+done
+echo "c3, antenna-corner screw: tune-button-c3-tr-base.stl tune-button-c3-tr-lid.stl"
